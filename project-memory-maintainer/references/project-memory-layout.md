@@ -1,55 +1,89 @@
 # 项目记忆结构
 
-每次执行 `init` 和 `sync` 都要使用本参考。目标是让 `AGENTS.md` 保持短入口，`.memory/index.md` 负责路由，`.memory/**/*.md` 保存长期知识；更新时必须精炼替换，不做机械追加。
+每次执行 `init` 和 `sync` 都要使用本参考。目标是让 `AGENTS.md` 保持短入口，`.memory/index.md` 负责路由，`.memory/**/*.md` 保存长期事实；更新时必须精炼替换，不做机械追加。
+
+## 项目类型
+
+先根据真实仓库证据识别项目类型：
+
+- `frontend`：纯前端项目。
+- `backend`：纯后端项目。
+- `fullstack`：前后端同仓或 monorepo。
+- `unknown`：证据不足或冲突过强。
+
+识别时按证据计分，不只看单个文件。
+
+前端证据包括：`package.json` 中的 `vite`、`next`、`nuxt`、`vue`、`react`、`svelte`、`angular`；`src/pages`、`src/views`、`src/components`、`app`、`pages`、`router`、`stores`；`vite.config.*`、`next.config.*`、`nuxt.config.*`、`webpack.config.*`；`vitest`、`playwright`、`cypress` 等前端测试配置。
+
+后端证据包括：`pom.xml`、`build.gradle`、`go.mod`、`Cargo.toml`、`pyproject.toml`、`requirements.txt`、`Gemfile`；`src/main`、`controller`、`service`、`repository`、`entity`、`mapper`、`migration`、`api`、`routes`、`handlers`；`Dockerfile`、compose、server config、数据库 migration、队列或 scheduler；`package.json` 中的 `express`、`fastify`、`nest`、`koa`、`prisma`、`drizzle`。
 
 ## 必需目录树
+
+公共文件固定存在：
 
 ```text
 project-root/
 ├── AGENTS.md
+├── CLAUDE.md
 └── .memory/
-    ├── structure.md
     ├── index.md
     ├── project.md
-    ├── decisions.md
     ├── workflow.md
     ├── commands.md
     ├── testing.md
-    ├── deployment.md
-    ├── changelog.md
-    ├── incidents.md
-    ├── backend/
-    │   ├── architecture.md
-    │   ├── coding.md
-    │   ├── api.md
-    │   ├── database.md
-    │   ├── security.md
-    │   ├── jobs.md
-    │   └── known-issues.md
-    └── frontend/
-        ├── architecture.md
-        ├── coding.md
-        ├── api-client.md
-        ├── state.md
-        ├── routes.md
-        └── known-issues.md
+    └── history.md
 ```
 
-## 分层职责
+领域文件按项目类型创建：
 
-- `AGENTS.md`：项目级入口规则，不超过 200 行；只说明记忆入口和少量项目硬约束。
-- `.memory/index.md`：AI 第一入口，只做导航和文件选择，避免全量读取 memory。
-- `.memory/*.md`：长期知识库，保存项目事实、决策、流程、命令、部署、测试、问题和最近变化。
-- `.memory/changelog.md`：最近状态，只保留最近 15 条。
-- `.memory/decisions.md`：记录“为什么这么设计”，不记录“做了什么”。
-- `.memory/incidents.md`：历史问题库，减少重复踩坑。
+```text
+frontend/
+├── overview.md
+├── api-client.md
+└── routes-state.md
 
-## 行数限制
+backend/
+├── overview.md
+├── api-data.md
+└── security-jobs.md
+```
 
-- `AGENTS.md`：不超过 200 行。
-- 每个 `.memory/**/*.md`：不超过 500 行。
-- 操作记录类记忆：默认只保留最近 15 条，尤其是 `changelog.md`。
-- 每次运行都要合并和精简；这些限制是最终校验门槛，不是清理触发条件。
+- 纯前端：公共文件 + `.memory/frontend/`。
+- 纯后端：公共文件 + `.memory/backend/`。
+- 全栈或 monorepo：公共文件 + `.memory/frontend/` + `.memory/backend/`。
+- 未知项目：只创建公共文件，并在待复核事项中说明项目类型不确定。
+
+## 文件职责
+
+- `AGENTS.md`：项目级 Agent 入口，只指向 `.memory/index.md` 和少量硬规则。
+- `CLAUDE.md`：Claude Code 极简入口，只指向 `AGENTS.md`。
+- `.memory/index.md`：AI 第一入口，只做路由和最小读取规则。
+- `.memory/project.md`：项目定位、技术栈、仓库结构、核心模块、全局约束。
+- `.memory/workflow.md`：开发流程、提交流程、AI 工作约束、禁止行为。
+- `.memory/commands.md`：启动、构建、测试、部署、memory 维护命令。
+- `.memory/testing.md`：测试策略、必跑组合、测试数据、覆盖缺口。
+- `.memory/history.md`：当前决策、问题库、最近 5 条变更。
+- `.memory/frontend/overview.md`：前端架构、编码约定、组件边界、UI 风险。
+- `.memory/frontend/api-client.md`：请求入口、鉴权、错误处理、接口契约。
+- `.memory/frontend/routes-state.md`：路由、权限菜单、URL/页面/缓存状态。
+- `.memory/backend/overview.md`：后端架构、编码约定、模块边界、分层规则。
+- `.memory/backend/api-data.md`：API、返回结构、数据库、实体、迁移规则。
+- `.memory/backend/security-jobs.md`：认证、权限、安全配置、任务、队列、调度。
+
+## 质量预算
+
+- `AGENTS.md` 不超过 120 行。
+- `CLAUDE.md` 不超过 5 行。
+- `.memory/index.md` 不超过 120 行。
+- `.memory/project.md` 不超过 160 行。
+- `.memory/workflow.md` 不超过 180 行。
+- `.memory/commands.md` 不超过 180 行。
+- `.memory/testing.md` 不超过 160 行。
+- `.memory/history.md` 不超过 180 行。
+- `.memory/frontend/*.md` 和 `.memory/backend/*.md` 均不超过 180 行。
+- `history.md` 当前决策最多 8 条，问题库最多 8 条，最近变更最多 5 条。
+
+质量预算是硬门槛。每次写入记忆都要主动压缩，不要等接近行数限制才整理。
 
 ## AGENTS.md 形态
 
@@ -61,596 +95,100 @@ project-root/
 ## 记忆系统
 - 项目事实保存在 `.memory/`。
 - 优先阅读 `.memory/index.md`，再按任务读取最小必要记忆文件。
-- 保持 `AGENTS.md` <= 200 行，`.memory/**/*.md` <= 500 行。
+- 保持 `AGENTS.md` <= 120 行，并遵守 `.memory/**` 质量预算。
 - 代码、配置、测试、文档或契约变更后，使用 `$project-memory-maintainer` 同步记忆。
 
 ## 项目规则
-- 这里只保留稳定的项目级工作规则。
+- 这里只保留稳定的项目级硬规则。
 - 架构、命令、API、数据库、部署、决策和问题库细节迁移到 `.memory/`。
 
 ## 记忆入口
 - `.memory/index.md`：AI 入口索引和文件选择规则。
 ```
 
-路径、命令和文件名保持原样。
-
 ## index.md 框架
+
+`index.md` 只写当前项目实际存在的文件路由：
 
 ```markdown
 # Memory Index
 
-## 项目地图
+## 项目类型
+- 类型：frontend | backend | fullstack | unknown
 
-### 项目概览
+## 默认读取
 - `project.md`
+- `workflow.md`
 
-### 后端修改
-读取：
-- `backend/architecture.md`
-- `backend/coding.md`
+## 常见任务路由
+- 项目结构、技术栈、模块定位：`project.md`
+- 开发流程、提交约束、AI 工作规则：`workflow.md`
+- 命令、脚本、部署入口：`commands.md`
+- 测试策略和必跑检查：`testing.md`
+- 决策、问题库、最近变化：`history.md`
 
-### 前端修改
-读取：
-- `frontend/architecture.md`
-- `frontend/coding.md`
-- `frontend/api-client.md`
-- `frontend/state.md`
-- `frontend/routes.md`
-- `frontend/known-issues.md`
+## 前端任务
+- 架构、组件、编码、UI 风险：`frontend/overview.md`
+- 请求、鉴权、错误处理、接口契约：`frontend/api-client.md`
+- 路由、权限菜单、页面状态、缓存状态：`frontend/routes-state.md`
 
-### 数据库修改
-读取：
-- `backend/database.md`
-
-### 问题排查
-读取：
-- `incidents.md`
-- `backend/known-issues.md`
-- `frontend/known-issues.md`
-
-## 文件选择规则
-
-### 修改接口
-必须读取：
-- `backend/api.md`
-- `frontend/api-client.md`
-
-### 修改权限
-必须读取：
-- `backend/security.md`
-- `frontend/routes.md`
-
-### 修改任务
-必须读取：
-- `backend/jobs.md`
+## 后端任务
+- 架构、编码、模块边界、分层规则：`backend/overview.md`
+- API、返回结构、数据库、实体、迁移：`backend/api-data.md`
+- 认证、权限、安全配置、任务、队列、调度：`backend/security-jobs.md`
 
 ## 禁止规则
-
 - 不允许一次加载所有 memory。
 - 不确定先读 `index.md`。
 ```
 
-## 顶层文件框架
+纯前端项目不写后端任务路由；纯后端项目不写前端任务路由；未知项目只写公共路由。
 
-### structure.md
-
-记录记忆系统设计说明和维护矩阵：
+## history.md 框架
 
 ```markdown
-# Memory Structure
+# History
 
-## 设计目标
+## 当前决策
+- DEC-001: <标题>。原因：...；影响：...；关联：...
 
-## 文件职责
+## 问题库
+- INC-001: <问题>。原因：...；处理：...；防复发：...
 
-## 读取原则
+## 最近变更
+- 2026-06-29: sync - <一句话>
 
-## 更新原则
-
-## 路由矩阵
-
-| 修改内容 | 必须更新 |
-| --- | --- |
-| 新增模块 | `architecture` + `changelog` |
-| 接口变化 | `backend/api.md` + `frontend/api-client.md` |
-| SQL 变化 | `backend/database.md` |
-| 权限变化 | `backend/security.md` + `frontend/routes.md` |
-| Bug 修复 | `known-issues.md` 或 `incidents.md` |
-| 架构调整 | `decisions.md` |
-| 命令变化 | `commands.md` |
-| 部署变化 | `deployment.md` |
-| 测试变化 | `testing.md` |
+## 历史摘要
 
 ## 待复核事项
 ```
 
-### project.md
+超过数量上限时，如果旧内容仍有价值，压缩到 `历史摘要`；无长期价值则删除。
 
-项目身份证。禁止写 API、SQL、bug、命令。
+## 合并映射
 
-```markdown
-# Project
+旧结构迁移到新结构时使用以下映射：
 
-## 项目定位
-
-### 业务目标
-
-### 核心能力
-
-### 非目标范围
-
-## 技术栈
-
-### 后端
-
-### 前端
-
-### 存储
-
-## 仓库结构
-
-### 后端目录
-
-### 前端目录
-
-## 核心模块
-
-### 用户体系
-
-### 代理体系
-
-### OceanEngine
-
-## 全局约束
-
-### 不允许
-
-### 必须保持
-
-## 待复核事项
+```text
+.memory/structure.md              -> index.md + workflow.md
+.memory/decisions.md              -> history.md / 当前决策
+.memory/incidents.md              -> history.md / 问题库
+.memory/changelog.md              -> history.md / 最近变更
+frontend/architecture.md          -> frontend/overview.md
+frontend/coding.md                -> frontend/overview.md
+frontend/known-issues.md          -> frontend/overview.md 或 history.md / 问题库
+frontend/state.md                 -> frontend/routes-state.md
+frontend/routes.md                -> frontend/routes-state.md
+backend/architecture.md           -> backend/overview.md
+backend/coding.md                 -> backend/overview.md
+backend/known-issues.md           -> backend/overview.md 或 history.md / 问题库
+backend/api.md                    -> backend/api-data.md
+backend/database.md               -> backend/api-data.md
+backend/security.md               -> backend/security-jobs.md
+backend/jobs.md                   -> backend/security-jobs.md
 ```
 
-### decisions.md
-
-只记录设计原因，不记录流水账。
-
-```markdown
-# Decisions
-
-## 当前有效决策
-
-### DEC-001 <标题>
-
-时间：
-
-原因：
-
-方案：
-
-影响：
-
-关联文件：
-
----
-
-## 废弃决策
-
-## 待确认决策
-```
-
-### workflow.md
-
-告诉 AI 怎么干活，避免重复造轮子。
-
-```markdown
-# Workflow
-
-## 开发流程
-
-### 修改代码前
-
-1. 搜索已有实现。
-2. 查看 memory。
-3. 不创建重复组件。
-
-### 后端修改流程
-
-### 前端修改流程
-
-### 数据库修改流程
-
-## 提交前检查
-
-## 禁止行为
-```
-
-### commands.md
-
-```markdown
-# Commands
-
-## 环境检查
-
-## 后端
-
-### 启动
-
-### 编译
-
-### 测试
-
-## 前端
-
-### 安装
-
-### 启动
-
-### 构建
-
-## 数据库
-
-## memory 维护
-
-## 废弃命令
-```
-
-### testing.md
-
-```markdown
-# Testing
-
-## 测试原则
-
-## 测试框架
-
-## Profile
-
-### local
-
-### test
-
-## 数据准备
-
-## 后端测试
-
-### Service
-
-### Controller
-
-### Repository
-
-## 前端测试
-
-## 必跑测试组合
-
-## 已知覆盖缺口
-```
-
-### deployment.md
-
-```markdown
-# Deployment
-
-## 运行模型
-
-## 环境变量
-
-### 必填
-
-### 可选
-
-## 数据库
-
-## Redis
-
-## 外部服务
-
-### OceanEngine
-
-## 启动流程
-
-## 部署风险
-
-## 待复核
-```
-
-### incidents.md
-
-历史问题库，比局部 known-issues 更适合记录已解决问题和重复风险。
-
-```markdown
-# Incidents
-
-## 已解决问题
-
-### INC-001 <标题>
-
-时间：
-
-现象：
-
-原因：
-
-错误方案：
-
-正确方案：
-
-涉及文件：
-
----
-
-## 重复风险
-
-## 未解决问题
-```
-
-## 后端文件框架
-
-### backend/architecture.md
-
-```markdown
-# Backend Architecture
-
-## 后端概览
-
-## 分层模型
-
-### Controller
-
-### Service
-
-### Repository
-
-## 核心业务域
-
-### Channel
-
-### Proxy
-
-### OceanEngine
-
-## 数据流
-
-## 模块边界
-
-## 禁止跨层调用
-```
-
-### backend/coding.md
-
-```markdown
-# Backend Coding
-
-## Java 规范
-
-## Entity 规则
-
-## DTO 规则
-
-## ID 规则
-
-## Response 规则
-
-## Exception 规则
-
-## Log 规则
-
-## Cache 规则
-
-## 禁止模式
-```
-
-### backend/api.md
-
-```markdown
-# Backend API
-
-## API 原则
-
-## 客户端 API
-
-## 管理后台 API
-
-## OAuth API
-
-## 第三方 API
-
-## 返回结构
-
-## 错误码
-
-## 修改接口流程
-```
-
-### backend/database.md
-
-```markdown
-# Backend Database
-
-## Schema 来源
-
-## 表分类
-
-### 用户
-
-### 权限
-
-### 代理
-
-### 配置
-
-## 字段规范
-
-## ID 规范
-
-## 索引规范
-
-## Migration 规则
-
-## 禁止操作
-```
-
-### backend/security.md
-
-```markdown
-# Backend Security
-
-## 认证
-
-## JWT
-
-## Cookie
-
-## 权限模型
-
-## RBAC
-
-## 密码加密
-
-## 敏感配置
-
-## 测试差异
-```
-
-### backend/jobs.md
-
-```markdown
-# Backend Jobs
-
-## 调度框架
-
-## Job 列表
-
-## 触发条件
-
-## 重试规则
-
-## 并发控制
-
-## 新增 Job 流程
-```
-
-### backend/known-issues.md
-
-```markdown
-# Backend Known Issues
-
-## 后端风险
-
-## 状态异常
-
-## 历史坑
-
-## 待修复
-```
-
-## 前端文件框架
-
-### frontend/architecture.md
-
-```markdown
-# Frontend Architecture
-
-## 前端模型
-
-## 页面组织
-
-## Layout
-
-## Component 分层
-
-## 静态资源
-
-## 模块边界
-```
-
-### frontend/coding.md
-
-```markdown
-# Frontend Coding
-
-## HTML 规则
-
-## CSS 规则
-
-## JS 规则
-
-## 表格页面
-
-## 表单页面
-
-## 弹窗
-
-## 禁止视觉改动
-```
-
-### frontend/api-client.md
-
-```markdown
-# Frontend API Client
-
-## 请求入口
-
-## Auth 处理
-
-## Error 处理
-
-## Loading 状态
-
-## Export 流程
-
-## OAuth 流程
-```
-
-### frontend/state.md
-
-```markdown
-# Frontend State
-
-## 状态分类
-
-## 页面状态
-
-## URL 状态
-
-## Cookie 状态
-
-## Storage 状态
-
-## 同步规则
-```
-
-### frontend/routes.md
-
-```markdown
-# Frontend Routes
-
-## 页面路由
-
-## API 路径
-
-## 白名单
-
-## 权限菜单
-
-## 新增路由流程
-```
-
-### frontend/known-issues.md
-
-```markdown
-# Frontend Known Issues
-
-## UI 风险
-
-## 浏览器兼容
-
-## 状态异常
-
-## 历史坑
-
-## 待修复
-```
+旧结构文件只在迁移期出现。新结构校验模式下发现旧文件应报错；迁移模式下可作为 warning。
 
 ## 路由规则
 
@@ -658,38 +196,38 @@ project-root/
 
 前端示例：
 
-- `src/views/**`、`pages/**`、`app/**`、`routes/**`、`router/**` -> `frontend/routes.md`、`frontend/architecture.md`。
-- `src/components/**`、`components/**`、样式、设计 token -> `frontend/coding.md`。
-- `src/api/**`、`lib/api/**`、生成的 client -> `frontend/api-client.md`。
-- `store/**`、`stores/**`、`pinia`、`redux`、`zustand`、缓存/query 文件 -> `frontend/state.md`。
-- `package.json`、Vite/Next/Nuxt/Webpack 配置 -> `commands.md`、`frontend/architecture.md`、`testing.md`。
+- 页面、路由、菜单、权限显示 -> `frontend/routes-state.md`。
+- 组件、样式、设计 token、前端编码约定 -> `frontend/overview.md`。
+- 请求入口、生成的 client、鉴权、错误处理 -> `frontend/api-client.md`。
+- `package.json`、Vite/Next/Nuxt/Webpack 配置 -> `commands.md`、`frontend/overview.md`、`testing.md`。
 
 后端示例：
 
-- controllers/routes/handlers -> `backend/api.md`。
-- services/modules/use-cases -> `backend/architecture.md`、`backend/coding.md`。
-- entities/models/migrations/repositories/mappers -> `backend/database.md`。
-- auth/security/middleware/permissions -> `backend/security.md`。
-- jobs/queues/schedulers/workers -> `backend/jobs.md`。
-- Docker/CI/env/deploy scripts -> `deployment.md`，必要时同步更新受影响的前端/后端 memory 文件。
+- controllers/routes/handlers -> `backend/api-data.md`。
+- services/modules/use-cases -> `backend/overview.md`。
+- entities/models/migrations/repositories/mappers -> `backend/api-data.md`。
+- auth/security/middleware/permissions -> `backend/security-jobs.md`。
+- jobs/queues/schedulers/workers -> `backend/security-jobs.md`。
+- Docker/CI/env/deploy scripts -> `commands.md`，必要时同步领域文件。
 
-混合或全局示例：
+跨领域示例：
 
-- README/docs/rules -> `project.md`、`workflow.md`、`commands.md`，或最具体的受影响 memory 文件。
-- 架构原因、弃用方案、关键取舍 -> `decisions.md`。
-- 已解决问题、重复踩坑风险、跨端问题 -> `incidents.md`。
-- 测试配置和 spec helper -> `testing.md`。
-- monorepo 包结构 -> `project.md`，以及对应的前端/后端 architecture 文件。
+- README/docs/rules -> `project.md`、`workflow.md`、`commands.md`，或最具体的领域文件。
+- 架构原因、弃用方案、关键取舍 -> `history.md` 当前决策。
+- 已解决问题、重复踩坑风险、跨端问题 -> `history.md` 问题库。
+- 测试配置和 helper -> `testing.md`。
+- monorepo 包结构 -> `project.md`，以及对应领域 `overview.md`。
 
-## Changelog 格式
+## 精简规则
 
-最新记录放在最前。一条记录必须简洁：
+每次写入记忆都必须主动整理：
 
-```markdown
-# Changelog
+1. 证据优先：只保留能被源码、配置、测试、脚本、文档或当前 diff 支撑的事实。
+2. 替换优先：新事实替换旧事实，不并排保留两个版本。
+3. 合并同类项：多条相似经验合并为一条稳定规则，并保留一个代表性文件引用。
+4. 删除低价值过程：删除临时调试过程、一次性操作、无复用价值的报错流水。
+5. 历史压缩：过期但仍有防误用价值的内容压到历史摘要，无参考价值的过期内容删除。
+6. 冲突处理：记忆和当前源码冲突时，以当前源码为准；无法确认时放入待复核事项。
+7. 日志节制：最近变更只记录记忆事实变化，不记录“运行了 sync”。
 
-- 2026-06-20: sync - 新增 `/api/orders` 后更新后端 API 记忆，并精简过期端点说明。
-- 2026-06-19: init - 根据现有仓库证据创建标准记忆结构。
-```
-
-超过 15 条后，如果旧上下文仍有价值，把它压缩到 `历史摘要（Historical Summary）`，不要继续保留为操作记录。
+优先保留稳定约束、入口、命令、契约、决策原因、风险和注意事项，而不是叙事过程。

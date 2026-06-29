@@ -1,4 +1,4 @@
 interface:
   display_name: "项目记忆管理专家"
-  short_description: "初始化、路由、精炼并校验带 index/decisions/incidents 的项目级记忆"
-  default_prompt: "使用 $project-memory-maintainer 初始化或同步当前仓库的 AGENTS.md 和 .memory，并按 index 路由精炼更新。"
+  short_description: "按项目类型初始化、压缩、同步并校验提交前项目记忆"
+  default_prompt: "使用 $project-memory-maintainer 按当前项目类型初始化或同步 AGENTS.md、CLAUDE.md 和 .memory，并保持 history 最近变更最多 5 条。"

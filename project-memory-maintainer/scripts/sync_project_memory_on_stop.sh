@@ -24,7 +24,7 @@ else
   exit 0
 fi
 
-prompt='使用 $project-memory-maintainer 根据当前仓库状态和 git diff 执行项目记忆 init 或 sync。只能修改 AGENTS.md、CLAUDE.md 和 .memory/**。必须维护 .memory/index.md 作为 AI 入口路由，并按 index 只读取和更新最小必要记忆文件。保留人工备注。每次运行都必须替换、合并、去重并精简记忆；不要机械追加。行数限制只是最终校验，不是精简触发条件。保持 AGENTS.md <= 200 行，每个 .memory 文件 <= 500 行。操作记录只保留最近 15 条。问题修复优先沉淀到 incidents.md 或对应 known-issues.md；架构原因写入 decisions.md；流程规则写入 workflow.md。用简体中文输出简洁的项目记忆更新摘要。'
+prompt='使用 $project-memory-maintainer 根据当前仓库状态和 git diff 执行项目记忆 init 或 sync。只能修改 AGENTS.md、CLAUDE.md 和 .memory/**。必须维护 .memory/index.md 作为 AI 入口路由，并按 index 只读取和更新最小必要记忆文件。使用新的压缩记忆结构：公共文件为 index.md、project.md、workflow.md、commands.md、testing.md、history.md；按项目类型仅创建 frontend 或 backend 领域文件。保留人工备注。每次运行都必须替换旧事实、合并同类经验、删除过期记忆并压缩内容；不要机械追加。保持 AGENTS.md <= 120 行，CLAUDE.md <= 5 行，领域文件 <= 180 行。history.md 当前决策最多 8 条、问题库最多 8 条、最近变更最多 5 条。只有记忆事实实际变化时才更新最近变更。用简体中文输出简洁的项目记忆更新摘要。'
 
 if $cli_cmd $dispatch_args --cd "$root" "$prompt"; then
   rm -f "$marker"
