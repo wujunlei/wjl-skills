@@ -48,6 +48,10 @@ python3 ~/.claude/skills/project-memory-maintainer/scripts/validate_project_memo
 - 保留人工备注，除非当前源码已经证明它过期；无法确认的内容放入 `待复核事项（Needs Review）`。
 - 输出和面向用户的记忆内容默认使用简体中文；路径、命令、接口名、配置键等机器可读标识保持原样。
 
+## 权威位置规则
+
+- 同一条规则或事实只能保留一个权威位置。入口级行为规则放 `AGENTS.md`，项目事实按职责放入唯一的 `.memory/**` 文件；其它文件删除重复内容或只保留必要入口指针。
+
 ## 项目类型
 
 每次 `init`、`sync` 和校验都要识别项目类型：
@@ -70,9 +74,9 @@ python3 ~/.claude/skills/project-memory-maintainer/scripts/validate_project_memo
 
 符合以下任一条件时使用 `sync`：
 
-- 当前会话修改了代码、配置、脚本、测试、文档、接口契约、数据库结构、部署配置或项目规则。
+- 用户明确要求更新、刷新、压缩或修复项目记忆。
 - Git pre-commit 正在提交前同步记忆。
-- 用户要求更新或刷新项目记忆。
+- 当前任务本身是在维护项目记忆，且需要吸收已确认的项目事实变化。
 
 如果既需要创建或修复结构，又要吸收当前 diff，用 `init+sync`。
 
@@ -99,7 +103,7 @@ python3 ~/.claude/skills/project-memory-maintainer/scripts/validate_project_memo
 3. 先读 `.memory/index.md`，再将变更文件路由到最小必要 memory 文件。
 4. 如果项目类型变化，补建必要领域文件；旧领域文件先迁移或待复核，不直接删除人工知识。
 5. 阅读受影响源码文件和当前记忆章节。
-6. 按替换旧事实、合并同类经验、删除过期事实、压缩记录的顺序更新。
+6. 按替换旧事实、合并同类经验、删除过期事实、压缩记录的顺序更新，并遵守“权威位置规则”。
 7. 如果记忆和当前源码冲突，以当前源码为准；不确定内容移到待复核事项。
 8. 只有记忆事实实际变化时，才更新 `history.md` 最近变更。
 9. 确认 `CLAUDE.md` 存在且仍指向 `AGENTS.md`。
@@ -132,7 +136,7 @@ python3 ~/.claude/skills/project-memory-maintainer/scripts/validate_project_memo
 
 ## 维护矩阵
 
-| 修改内容 | 必须更新 |
+| 修改内容 | 用户要求同步时优先检查 |
 | --- | --- |
 | 新增模块 | 对应 `overview.md` + 必要时 `history.md` |
 | 接口变化 | `backend/api-data.md` + `frontend/api-client.md` |

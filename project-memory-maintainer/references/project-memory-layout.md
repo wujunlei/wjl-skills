@@ -96,7 +96,7 @@ backend/
 - 项目事实保存在 `.memory/`。
 - 优先阅读 `.memory/index.md`，再按任务读取最小必要记忆文件。
 - 保持 `AGENTS.md` <= 120 行，并遵守 `.memory/**` 质量预算。
-- 代码、配置、测试、文档或契约变更后，使用 `$project-memory-maintainer` 同步记忆。
+- `.memory/**` 只在用户明确要求、维护项目记忆或 Git `pre-commit` hook 触发时同步；普通任务收尾不自动写入。
 
 ## 项目规则
 - 这里只保留稳定的项目级硬规则。
